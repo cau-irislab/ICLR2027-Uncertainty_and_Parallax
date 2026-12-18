@@ -274,6 +274,27 @@
 </section>
 
 
+<section id="normals">
+  <h2>Normal Comparison</h2>
+  <p class="lead">Rendered normals from Fig. 6 of the paper. Reflections that are absorbed into the geometry show up as texture on the normal map.</p>
+  <div class="tabs" data-key="scene"><span class="name">Scene</span>
+    <button data-val="beethoven" aria-pressed="true">Beethoven</button>
+    <button data-val="pumpkin">Pumpkin</button>
+  </div>
+  <div class="tabs" data-key="view"><span class="name">View</span>
+    <button data-val="zoom" aria-pressed="true">Close-up</button>
+    <button data-val="full">Full frame</button>
+  </div>
+  <div class="tabs" data-key="method"><span class="name">Compare with</span>
+    <button data-val="gt">Ground truth</button>
+    <button data-val="refdgs">Ref-DGS</button>
+    <button data-val="refgs" aria-pressed="true">Ref-GS</button>
+    <button data-val="refgaussian">Ref-Gaussian</button>
+    <button data-val="image">Input image</button>
+  </div>
+  <div class="slider-wrap"><div class="compare" id="cmp-normals" style="aspect-ratio:1/1"></div></div>
+</section>
+
 <section id="raytracing">
   <h2>PCC vs. Ray-Traced Indirect Light</h2>
   <p class="lead">Ref-Gaussian and MaterialRefGS obtain indirect light by tracing secondary rays through the reconstructed Gaussian scene. On the Vase scene the traced indirect light is noisy and broken, and its artifacts carry over to the reflections. PCC reflects the surrounding room cleanly without ray tracing.</p>
@@ -577,6 +598,16 @@
     var N = { gt: 'Ground truth', mgsr: 'MGSR', refgs: 'Ref-GS', refgaussian: 'Ref-Gaussian' };
     var st = { scene: pressed(sec, 'scene'), view: pressed(sec, 'view'), method: pressed(sec, 'method') };
     function img(m) { return 'static/images/s5/' + st.scene + '_' + m + '_' + st.view + '.jpg'; }
+    function upd() { s.setImages(img(st.method), img('ours'), [N[st.method], 'Ours']); }
+    bindTabs(sec, st, upd); upd();
+  })();
+
+  // Fig. 6 normals (image slider)
+  (function () {
+    var sec = document.getElementById('normals'), s = new Slider(document.getElementById('cmp-normals'));
+    var N = { gt: 'Ground truth', refdgs: 'Ref-DGS', refgs: 'Ref-GS', refgaussian: 'Ref-Gaussian', image: 'Input image' };
+    var st = { scene: pressed(sec, 'scene'), view: pressed(sec, 'view'), method: pressed(sec, 'method') };
+    function img(m) { return 'static/images/fig6/' + st.scene + '_' + m + '_' + st.view + '.jpg'; }
     function upd() { s.setImages(img(st.method), img('ours'), [N[st.method], 'Ours']); }
     bindTabs(sec, st, upd); upd();
   })();
