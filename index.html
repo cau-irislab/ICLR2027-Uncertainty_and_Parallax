@@ -246,6 +246,33 @@
   <div class="slider-wrap"><div class="compare" id="cmp-nvs" style="aspect-ratio:1/1"></div></div>
 </section>
 
+<section id="s5">
+    <h2>More IndoorRef12 Scenes</h2>
+    <p class="lead">Nine more IndoorRef12 scenes from Fig. S5 of the supplementary material. The close-up centers on the region highlighted in the paper.</p>
+    <div class="tabs" data-key="scene"><span class="name">Scene</span>
+      <button data-val="spartan" aria-pressed="true">Spartan</button>
+      <button data-val="pig">Pig</button>
+      <button data-val="skull">Skull</button>
+      <button data-val="apple">Apple</button>
+      <button data-val="rabbit">Rabbit</button>
+      <button data-val="pumpkin">Pumpkin</button>
+      <button data-val="beethoven">Beethoven</button>
+      <button data-val="vase">Vase</button>
+      <button data-val="knight">Knight</button>
+    </div>
+    <div class="tabs" data-key="view"><span class="name">View</span>
+      <button data-val="zoom" aria-pressed="true">Close-up</button>
+      <button data-val="full">Full frame</button>
+    </div>
+    <div class="tabs" data-key="method"><span class="name">Compare with</span>
+      <button data-val="gt">Ground truth</button>
+      <button data-val="mgsr" aria-pressed="true">MGSR</button>
+      <button data-val="refgs">Ref-GS</button>
+      <button data-val="refgaussian">Ref-Gaussian</button>
+    </div>
+    <div class="slider-wrap"><div class="compare" id="cmp-s5" style="aspect-ratio:1/1"></div></div>
+</section>
+
 
 <section id="editing">
   <h2>Material Editing and Relighting</h2>
@@ -530,6 +557,16 @@
     bindTabs(sec, st, upd); upd();
   })();
 
+
+  // Fig. S5 scenes (image slider)
+  (function () {
+    var sec = document.getElementById('s5'), s = new Slider(document.getElementById('cmp-s5'));
+    var N = { gt: 'Ground truth', mgsr: 'MGSR', refgs: 'Ref-GS', refgaussian: 'Ref-Gaussian' };
+    var st = { scene: pressed(sec, 'scene'), view: pressed(sec, 'view'), method: pressed(sec, 'method') };
+    function img(m) { return 'static/images/s5/' + st.scene + '_' + m + '_' + st.view + '.jpg'; }
+    function upd() { s.setImages(img(st.method), img('ours'), [N[st.method], 'Ours']); }
+    bindTabs(sec, st, upd); upd();
+  })();
 
   // Material editing
   (function () {
