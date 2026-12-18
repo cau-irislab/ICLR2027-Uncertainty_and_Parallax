@@ -410,6 +410,26 @@
     <video src="static/videos/office.mp4" controls muted loop playsinline preload="metadata"></video>
     <figcaption><b>Office.</b> Top: ground truth and Ours. Bottom: Ref-DGS and MaterialRefGS.</figcaption>
   </figure>
+  <figure>
+    <img src="static/images/realworld/fig1_realworld.png" alt="Qualitative comparison on real-world captures">
+    <figcaption><b>Desk and Cabinet.</b> From left to right: ground truth, Ours, Ref-DGS, and MaterialRefGS. Red boxes mark the zoomed-in regions shown in the top-right insets.</figcaption>
+  </figure>
+  <div id="realworld">
+    <div class="tabs" data-key="scene"><span class="name">Scene</span>
+      <button data-val="desk" aria-pressed="true">Desk</button>
+      <button data-val="cabinet">Cabinet</button>
+    </div>
+    <div class="tabs" data-key="view"><span class="name">View</span>
+      <button data-val="zoom" aria-pressed="true">Close-up</button>
+      <button data-val="full">Full frame</button>
+    </div>
+    <div class="tabs" data-key="method"><span class="name">Compare with</span>
+      <button data-val="base" aria-pressed="true">Baseline</button>
+      <button data-val="gt">Ground truth</button>
+    </div>
+    <div class="slider-wrap"><div class="compare" id="cmp-real" style="aspect-ratio:1/1"></div></div>
+    <p class="hint">Baseline: Ref-DGS on Desk, MaterialRefGS on Cabinet.</p>
+  </div>
 </section>
 
 <section>
@@ -609,6 +629,19 @@
     var st = { scene: pressed(sec, 'scene'), view: pressed(sec, 'view'), method: pressed(sec, 'method') };
     function img(m) { return 'static/images/fig6/' + st.scene + '_' + m + '_' + st.view + '.jpg'; }
     function upd() { s.setImages(img(st.method), img('ours'), [N[st.method], 'Ours']); }
+    bindTabs(sec, st, upd); upd();
+  })();
+
+  // Real-world captures (rebuttal Fig. 1, image slider)
+  (function () {
+    var sec = document.getElementById('realworld'), s = new Slider(document.getElementById('cmp-real'));
+    var BASE = { desk: ['refdgs', 'Ref-DGS'], cabinet: ['materialrefgs', 'MaterialRefGS'] };
+    var st = { scene: pressed(sec, 'scene'), view: pressed(sec, 'view'), method: pressed(sec, 'method') };
+    function img(m) { return 'static/images/realworld/' + st.scene + '_' + m + '_' + st.view + '.jpg'; }
+    function upd() {
+      var b = st.method === 'gt' ? ['gt', 'Ground truth'] : BASE[st.scene];
+      s.setImages(img(b[0]), img('ours'), [b[1], 'Ours']);
+    }
     bindTabs(sec, st, upd); upd();
   })();
 
