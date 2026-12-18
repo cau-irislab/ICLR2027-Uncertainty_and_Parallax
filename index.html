@@ -274,6 +274,19 @@
 </section>
 
 
+<section id="raytracing">
+  <h2>PCC vs. Ray-Traced Indirect Light</h2>
+  <p class="lead">Ref-Gaussian and MaterialRefGS obtain indirect light by tracing secondary rays through the reconstructed Gaussian scene. On the Vase scene the traced indirect light is noisy and broken, and its artifacts carry over to the reflections. PCC reflects the surrounding room cleanly without ray tracing.</p>
+  <figure>
+    <video src="static/videos/raytracing_failure.mp4" style="aspect-ratio:1600/880;background:#000" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Top:</b> ground truth, Ours, Ref-Gaussian, and MaterialRefGS. <b>Bottom:</b> the indirect light that each baseline obtains by ray tracing.</figcaption>
+  </figure>
+  <figure>
+    <video src="static/videos/raytracing_slider.mp4" style="aspect-ratio:1600/848;background:#000" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Left:</b> slider comparison of the final renderings (Ours on the left, ray tracing on the right). <b>Right:</b> the ray-traced indirect light.</figcaption>
+  </figure>
+</section>
+
 <section id="editing">
   <h2>Material Editing and Relighting</h2>
   <p class="lead">A stable decomposition lets us edit only the reflective object. Left: original reconstruction. Right: edited.</p>
