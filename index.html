@@ -87,6 +87,7 @@
   .links a:hover { opacity: 0.85; }
   .links a.soon { opacity: 0.45; pointer-events: none; }
   .links svg { width: 17px; height: 17px; fill: currentColor; }
+  .links.dl { margin-top: 18px; }
 
   /* sections */
   section { padding: 44px 0; }
@@ -204,7 +205,7 @@
     <a href="https://openreview.net/forum?id=6EolaRQIOE"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5z"/></svg>Paper</a>
     <a href="#video"><svg viewBox="0 0 24 24"><path d="M3 5h13a2 2 0 0 1 2 2v2.5l4-2.5v10l-4-2.5V17a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>Video</a>
     <a class="soon" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>Code (soon)</a>
-    <a class="soon" href="#"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6c0-1.7 3.6-3 8-3zm0 2C8 5 6 6.1 6 6.5S8 8 12 8s6-1.1 6-1.5S16 5 12 5zm6 4.3C16.6 10 14.4 10.4 12 10.4S7.4 10 6 9.3V12c0 .4 2 1.5 6 1.5s6-1.1 6-1.5zm0 5.2c-1.4.7-3.6 1.1-6 1.1s-4.6-.4-6-1.1V18c0 .4 2 1.5 6 1.5s6-1.1 6-1.5z"/></svg>IndoorRef12 (soon)</a>
+    <a href="#dataset"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6c0-1.7 3.6-3 8-3zm0 2C8 5 6 6.1 6 6.5S8 8 12 8s6-1.1 6-1.5S16 5 12 5zm6 4.3C16.6 10 14.4 10.4 12 10.4S7.4 10 6 9.3V12c0 .4 2 1.5 6 1.5s6-1.1 6-1.5zm0 5.2c-1.4.7-3.6 1.1-6 1.1s-4.6-.4-6-1.1V18c0 .4 2 1.5 6 1.5s6-1.1 6-1.5z"/></svg>IndoorRef12</a>
   </div>
 </header>
 
@@ -288,10 +289,15 @@
   </div>
 </section>
 
-<section>
+<section id="dataset">
   <h2>IndoorRef12 Benchmark</h2>
   <div class="narrow">
     <p>Twelve closed indoor rooms (living rooms, kitchens, laundry rooms, …) rendered in Blender. Each scene places gold, silver, or copper reflective objects inside a full room, so finite-distance walls and furniture create visible reflection parallax; two scenes contain multiple reflective objects. Every scene has 200 views at 1024 × 1024 on a dome-like trajectory, with aligned RGB, world-space normals, and reflective-object masks for evaluating geometry and segmentation.</p>
+    <div class="links dl">
+      <a href="https://drive.google.com/drive/folders/1tRUJH1eqm0g19jb9LLufWQPQU0MEBVr5?usp=drive_link">Single-object rooms (10 scenes)</a>
+      <a href="https://drive.google.com/drive/folders/19lYHWPzU5KDGLsf6JQ7HPU_J3Z3JM-C2?usp=drive_link">Multi-object: Rabbit &amp; Chick</a>
+      <a href="https://drive.google.com/drive/folders/1-DbsCetZSVsbro3MnQKyhuHgvZMp5eXt?usp=drive_link">Multi-object: Suzanne &amp; Utah teapot</a>
+    </div>
   </div>
 </section>
 
