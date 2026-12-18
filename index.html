@@ -246,15 +246,6 @@
   <div class="slider-wrap"><div class="compare" id="cmp-nvs" style="aspect-ratio:1/1"></div></div>
 </section>
 
-<section id="decomp">
-  <h2>Normal Estimation</h2>
-  <p class="lead">Rendered normal maps on the Chick scene, compared with MaterialRefGS and Ref-Gaussian.</p>
-  <div class="tabs" data-key="method"><span class="name">Baseline</span>
-    <button data-val="materialrefgs" aria-pressed="true">MaterialRefGS</button>
-    <button data-val="refgaussian">Ref-Gaussian</button>
-  </div>
-  <div class="slider-wrap"><div class="compare" id="cmp-decomp" style="aspect-ratio:1/1"></div></div>
-</section>
 
 <section id="editing">
   <h2>Material Editing and Relighting</h2>
@@ -551,13 +542,6 @@
     bindTabs(sec, st, upd); upd();
   })();
 
-  // Material decomposition
-  (function () {
-    var sec = document.getElementById('decomp'), s = new Slider(document.getElementById('cmp-decomp'));
-    var st = { method: pressed(sec, 'method') };
-    function upd() { s.setVideos(V + 'decomp/normal_' + st.method + '.mp4', V + 'decomp/normal_ours.mp4', [NAMES[st.method], 'Ours']); }
-    bindTabs(sec, st, upd); upd();
-  })();
 
   // Material editing
   (function () {
