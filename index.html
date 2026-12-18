@@ -332,18 +332,6 @@
   </div>
   <p class="note">Averages over scenes of the per-scene results in Tables 1 and 2 of the paper.</p>
 
-  <h3>Qualitative comparisons from the paper</h3>
-  <p class="lead" style="margin-top:0">Comparisons from the main paper and the supplementary material, including full-resolution renders. Drag to compare.</p>
-  <div class="tabs" id="paper-group"><span class="name">Type</span>
-    <button data-val="nvs" aria-pressed="true">Novel view</button>
-    <button data-val="normal">Normal</button>
-    <button data-val="specular">Specular</button>
-    <button data-val="pcc">PCC ablation</button>
-  </div>
-  <div class="tabs" id="paper-case"><span class="name">Scene</span></div>
-  <div class="tabs" id="paper-other"><span class="name">Compare with</span></div>
-  <div class="slider-wrap"><div class="compare" id="cmp-paper" style="aspect-ratio:1/1"></div></div>
-  <p class="hint" id="paper-source"></p>
 
   <h3>Illumination decomposition</h3>
   <figure><img src="static/images/decomp.png" alt="Qualitative comparison of illumination decomposition on IndoorRef12"></figure>
@@ -554,57 +542,6 @@
     bindTabs(sec, st, upd); upd();
   })();
 
-  // Paper figures (image sliders)
-  (function () {
-    var s = new Slider(document.getElementById('cmp-paper'));
-    var gBox = document.getElementById('paper-group'), cBox = document.getElementById('paper-case'), oBox = document.getElementById('paper-other');
-    var srcNote = document.getElementById('paper-source');
-    var cases = [], group = 'nvs', cur = null, other = null;
-    function buttons(box, list, active, fn) {
-      box.querySelectorAll('button').forEach(function (b) { b.remove(); });
-      list.forEach(function (it) {
-        var b = document.createElement('button');
-        b.textContent = it.text; b.dataset.val = it.val;
-        b.setAttribute('aria-pressed', it.val === active ? 'true' : 'false');
-        b.addEventListener('click', function () {
-          box.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-          fn(it.val);
-        });
-        box.appendChild(b);
-      });
-    }
-    function show() {
-      var ref = cur.items.filter(function (i) { return i.label === cur.ref; })[0];
-      var o = cur.items.filter(function (i) { return i.label === other; })[0];
-      s.setImages(o.src, ref.src, [o.label, ref.label]);
-      srcNote.textContent = cur.source;
-    }
-    function pickCase(id) {
-      cur = cases.filter(function (c) { return c.id === id; })[0];
-      var others = cur.items.filter(function (i) { return i.label !== cur.ref; });
-      if (!others.some(function (i) { return i.label === other; })) {
-        var nonGT = others.filter(function (i) { return i.label !== 'Ground truth'; });
-        other = (nonGT[0] || others[0]).label;
-      }
-      buttons(oBox, others.map(function (i) { return { text: i.label, val: i.label }; }), other, function (v) { other = v; show(); });
-      show();
-    }
-    function pickGroup(g) {
-      group = g;
-      var list = cases.filter(function (c) { return c.group === g; });
-      buttons(cBox, list.map(function (c) { return { text: c.title, val: c.id }; }), list[0].id, pickCase);
-      pickCase(list[0].id);
-    }
-    gBox.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        gBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        pickGroup(b.dataset.val);
-      });
-    });
-    fetch('static/paper_cases.json').then(function (r) { return r.json(); }).then(function (data) {
-      cases = data; pickGroup(group);
-    }).catch(function () { srcNote.textContent = 'Could not load the figure data.'; });
-  })();
 
   // IndoorRef12 examples: RGB | ground-truth normal
   fetch('static/dataset_examples.json').then(function (r) { return r.json(); }).then(function (rooms) {
