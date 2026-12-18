@@ -99,38 +99,33 @@
   .abstract p { text-align: justify; }
 
   figure { margin: 18px 0 6px; }
-  figure img, figure video {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-  }
+  figure img, figure video { display: block; width: 100%; height: auto; border-radius: 8px; }
   figure img { background: #fff; }
   .teaser video { aspect-ratio: 16 / 9; background: #0b1220; box-shadow: 0 6px 28px rgba(0,0,0,0.18); }
-  .grid2 video { aspect-ratio: 1440 / 902; background: #000; }
+  .office video { aspect-ratio: 1440 / 902; background: #000; }
   figcaption { font-size: 0.93rem; color: var(--muted); margin-top: 10px; }
   figcaption b { color: var(--text); }
 
   /* tabs */
-  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .tabs .name { font-size: 0.82rem; color: var(--muted); align-self: center; margin-right: 4px; min-width: 70px; text-align: right; }
   .tabs button {
     font: inherit;
-    font-size: 0.93rem;
-    padding: 6px 16px;
+    font-size: 0.9rem;
+    padding: 5px 14px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--bg-soft);
     color: var(--text);
     cursor: pointer;
   }
-  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .tabs .sep { width: 100%; height: 0; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   /* comparison slider */
+  .slider-wrap { max-width: 720px; margin: 14px auto 0; }
   .compare {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 9;
     background: #000;
     border-radius: 8px;
     overflow: hidden;
@@ -138,7 +133,7 @@
     touch-action: pan-y;
     user-select: none;
   }
-  .compare video { display: none; }
+  .compare video, .compare img.src { display: none; }
   .compare canvas { display: block; width: 100%; height: 100%; }
   .hint { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
 
@@ -172,11 +167,8 @@
     line-height: 1.55;
   }
   .copy {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font: inherit;
-    font-size: 0.8rem;
+    position: absolute; top: 10px; right: 10px;
+    font: inherit; font-size: 0.8rem;
     padding: 4px 12px;
     border-radius: 6px;
     border: 1px solid var(--line);
@@ -190,6 +182,7 @@
     header { padding-top: 40px; }
     .authors span { margin: 0 6px; }
     section { padding: 34px 0; }
+    .tabs .name { width: 100%; text-align: center; min-width: 0; }
   }
 </style>
 </head>
@@ -232,33 +225,60 @@
   </figure>
 </section>
 
-<section>
-  <h2>Real-World Comparisons</h2>
-  <p class="lead">Drag across the video to compare a baseline (left) with ours (right).</p>
-  <div class="tabs" role="tablist" id="scene-tabs">
-    <button role="tab" aria-selected="true" data-scene="office">Office</button>
-    <button role="tab" aria-selected="false" data-scene="audi">Outdoor parking (Audi)</button>
-    <span class="sep"></span>
-    <button role="tab" aria-selected="true" data-method="refdgs">vs. Ref-DGS</button>
-    <button role="tab" aria-selected="false" data-method="materialrefgs">vs. MaterialRefGS</button>
+<section id="nvs">
+  <h2>Novel View Synthesis on IndoorRef12</h2>
+  <p class="lead">Drag across the video to compare a baseline (left) with ours (right). All methods are rendered along the same camera trajectory.</p>
+  <div class="tabs" data-key="scene"><span class="name">Scene</span>
+    <button data-val="apple" aria-pressed="true">Apple</button>
+    <button data-val="chick">Chick</button>
+    <button data-val="vase">Vase</button>
   </div>
-  <div class="compare" id="compare">
-    <video id="compare-video" muted loop playsinline preload="auto" src="static/videos/compare/office_refdgs_ours.mp4"></video>
-    <canvas></canvas>
+  <div class="tabs" data-key="method"><span class="name">Baseline</span>
+    <button data-val="refdgs" aria-pressed="true">Ref-DGS</button>
+    <button data-val="mgsr">MGSR</button>
+    <button data-val="materialrefgs">MaterialRefGS</button>
+    <button data-val="refgaussian">Ref-Gaussian</button>
+    <button data-val="3dgsdr">3DGS-DR</button>
   </div>
-  <p class="hint">Each clip is rendered along the captured camera trajectory.</p>
+  <div class="slider-wrap"><div class="compare" id="cmp-nvs" style="aspect-ratio:1/1"></div></div>
+</section>
 
-  <h3>All methods with ground truth</h3>
-  <div class="grid2">
-    <figure>
-      <video src="static/videos/office.mp4" controls muted loop playsinline preload="metadata"></video>
-      <figcaption><b>Office.</b> Top: ground truth and Ours. Bottom: Ref-DGS and MaterialRefGS.</figcaption>
-    </figure>
-    <figure>
-      <video src="static/videos/audi.mp4" controls muted loop playsinline preload="metadata"></video>
-      <figcaption><b>Outdoor parking (Audi).</b> Same layout.</figcaption>
-    </figure>
+<section id="decomp">
+  <h2>Material Decomposition</h2>
+  <p class="lead">Per-component renderings on the Chick scene. Baked-in reflections show up as specular detail leaking into the diffuse and albedo maps.</p>
+  <div class="tabs" data-key="channel"><span class="name">Component</span>
+    <button data-val="rgb" aria-pressed="true">Rendered</button>
+    <button data-val="diffuse">Diffuse</button>
+    <button data-val="albedo">Albedo</button>
+    <button data-val="metallic">Metallic</button>
+    <button data-val="roughness">Roughness</button>
+    <button data-val="normal">Normal</button>
   </div>
+  <div class="tabs" data-key="method"><span class="name">Baseline</span>
+    <button data-val="materialrefgs" aria-pressed="true">MaterialRefGS</button>
+    <button data-val="refgaussian">Ref-Gaussian</button>
+  </div>
+  <div class="slider-wrap"><div class="compare" id="cmp-decomp" style="aspect-ratio:1/1"></div></div>
+</section>
+
+<section id="editing">
+  <h2>Material Editing and Relighting</h2>
+  <p class="lead">A stable decomposition lets us edit only the reflective object. Left: original reconstruction. Right: edited.</p>
+  <div class="tabs" data-key="scene"><span class="name">Scene</span>
+    <button data-val="rabbit" aria-pressed="true">Rabbit</button>
+    <button data-val="knight">Knight</button>
+    <button data-val="vase">Vase</button>
+  </div>
+  <div class="tabs" data-key="edit"><span class="name">Edit</span>
+    <button data-val="gold" aria-pressed="true">Albedo → gold</button>
+    <button data-val="red">Albedo → red</button>
+    <button data-val="rough03">Roughness 0.3</button>
+    <button data-val="rough05">Roughness 0.5</button>
+    <button data-val="relight749">Relight (env 1)</button>
+    <button data-val="relight751">Relight (env 2)</button>
+    <button data-val="relight812">Relight (env 3)</button>
+  </div>
+  <div class="slider-wrap"><div class="compare" id="cmp-edit" style="aspect-ratio:1/1"></div></div>
 </section>
 
 <section>
@@ -294,14 +314,12 @@
   <div class="narrow">
     <p>Twelve closed indoor rooms (living rooms, kitchens, laundry rooms, …) rendered in Blender. Each scene places gold, silver, or copper reflective objects inside a full room, so finite-distance walls and furniture create visible reflection parallax; two scenes contain multiple reflective objects. Every scene has 200 views at 1024 × 1024 on a dome-like trajectory, with aligned RGB, world-space normals, and reflective-object masks for evaluating geometry and segmentation.</p>
     <div class="links dl">
-      <a href="https://drive.google.com/drive/folders/1tRUJH1eqm0g19jb9LLufWQPQU0MEBVr5?usp=drive_link">Single-object rooms (10 scenes)</a>
-      <a href="https://drive.google.com/drive/folders/19lYHWPzU5KDGLsf6JQ7HPU_J3Z3JM-C2?usp=drive_link">Multi-object: Rabbit &amp; Chick</a>
-      <a href="https://drive.google.com/drive/folders/1-DbsCetZSVsbro3MnQKyhuHgvZMp5eXt?usp=drive_link">Multi-object: Suzanne &amp; Utah teapot</a>
+      <a href="https://drive.google.com/drive/folders/17xEDPMzppz3oWDSvPUGPph2UnsCsJIZu?usp=sharing"><svg viewBox="0 0 24 24"><path d="M12 3v11l4-4 1.4 1.4L12 17.8l-5.4-6.4L8 10l4 4V3zM4 19h16v2H4z"/></svg>Download IndoorRef12 (Google Drive)</a>
     </div>
   </div>
 </section>
 
-<section>
+<section id="results">
   <h2>Results</h2>
   <h3>Quantitative comparison</h3>
   <div class="table-wrap">
@@ -324,28 +342,34 @@
   </div>
   <p class="note">Averages over scenes of the per-scene results in Tables 1 and 2 of the paper.</p>
 
-  <h3>Novel view synthesis and inverse rendering</h3>
-  <figure><img src="static/images/qual.png" alt="Qualitative comparison of novel view synthesis and inverse rendering"></figure>
+  <h3>Qualitative comparisons from the paper</h3>
+  <p class="lead" style="margin-top:0">Close-ups from the figures of the main paper and the supplementary material. Drag to compare.</p>
+  <div class="tabs" id="paper-group"><span class="name">Type</span>
+    <button data-val="nvs" aria-pressed="true">Novel view</button>
+    <button data-val="normal">Normal</button>
+    <button data-val="specular">Specular</button>
+    <button data-val="pcc">PCC ablation</button>
+  </div>
+  <div class="tabs" id="paper-case"><span class="name">Scene</span></div>
+  <div class="tabs" id="paper-other"><span class="name">Compare with</span></div>
+  <div class="slider-wrap"><div class="compare" id="cmp-paper" style="aspect-ratio:1/1"></div></div>
+  <p class="hint" id="paper-source"></p>
 
   <h3>Illumination decomposition</h3>
   <figure><img src="static/images/decomp.png" alt="Qualitative comparison of illumination decomposition on IndoorRef12"></figure>
-
-  <h3>Near-field reflections</h3>
-  <figure>
-    <img src="static/images/nearfield.png" alt="Near-field reflection comparison with adjacent furniture">
-    <figcaption>Reflections of adjacent furniture compared with Ref-DGS, Ref-Gaussian, and MaterialRefGS.</figcaption>
-  </figure>
-
-  <h3>Ablation</h3>
-  <figure>
-    <img src="static/images/ablation.png" alt="Ablation of UGMS and PCC">
-    <figcaption><b>Top:</b> without (left) and with (right) UGMS. <b>Bottom:</b> reflected direction <b>d</b><sub>ω</sub> versus PCC direction <b>d</b><sub>pcc</sub>.</figcaption>
-  </figure>
 
   <h3>Relighting</h3>
   <figure>
     <img src="static/images/relight.png" alt="Relighting results under novel illumination">
     <figcaption>Relighting under novel illumination, compared with Ref-Gaussian, MaterialRefGS, and IRGS.</figcaption>
+  </figure>
+</section>
+
+<section class="office">
+  <h2>Real-World Capture</h2>
+  <figure>
+    <video src="static/videos/office.mp4" controls muted loop playsinline preload="metadata"></video>
+    <figcaption><b>Office.</b> Top: ground truth and Ours. Bottom: Ref-DGS and MaterialRefGS.</figcaption>
   </figure>
 </section>
 
@@ -369,102 +393,234 @@
 
 <script>
 (function () {
-  // Side-by-side comparison slider: each clip is [baseline | ours] at 2x(16:9).
-  var LABELS = { refdgs: 'Ref-DGS', materialrefgs: 'MaterialRefGS' };
-  var box = document.getElementById('compare');
-  var video = document.getElementById('compare-video');
-  var canvas = box.querySelector('canvas');
-  var ctx = canvas.getContext('2d');
-  var split = 0.5;
-  var state = { scene: 'office', method: 'refdgs' };
+  'use strict';
 
-  function resize() {
-    var r = box.getBoundingClientRect();
-    var dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(r.width * dpr);
-    canvas.height = Math.round(r.height * dpr);
-  }
-
-  function label(text, x, align) {
-    var fs = Math.max(12, Math.round(canvas.height * 0.045));
-    ctx.font = '600 ' + fs + 'px -apple-system, Segoe UI, Roboto, sans-serif';
-    var pad = fs * 0.5;
-    var w = ctx.measureText(text).width + pad * 2;
-    var bx = align === 'left' ? x : x - w;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
-    ctx.fillRect(bx, pad, w, fs + pad);
-    ctx.fillStyle = '#fff';
-    ctx.textBaseline = 'top';
-    ctx.fillText(text, bx + pad, pad * 1.5);
-  }
-
-  function draw() {
-    var W = canvas.width, H = canvas.height;
-    if (video.readyState >= 2 && video.videoWidth) {
-      var vw = video.videoWidth / 2, vh = video.videoHeight;
-      ctx.drawImage(video, vw, 0, vw, vh, 0, 0, W, H);              // ours, full frame
-      var sx = Math.round(W * split);
-      if (sx > 0) ctx.drawImage(video, 0, 0, vw * split, vh, 0, 0, sx, H); // baseline, left part
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(sx - 1, 0, 2, H);
-      var r = Math.max(10, H * 0.03);
-      ctx.beginPath(); ctx.arc(sx, H / 2, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#222';
-      var a = r * 0.4;
-      ctx.beginPath(); ctx.moveTo(sx - a * 0.3, H / 2 - a); ctx.lineTo(sx - a * 1.5, H / 2); ctx.lineTo(sx - a * 0.3, H / 2 + a); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(sx + a * 0.3, H / 2 - a); ctx.lineTo(sx + a * 1.5, H / 2); ctx.lineTo(sx + a * 0.3, H / 2 + a); ctx.fill();
-      var m = Math.round(H * 0.025);
-      label(LABELS[state.method], m, 'left');
-      label('Ours', W - m, 'right');
+  // ---------- generic before/after slider (two images or two synced videos) ----------
+  function Slider(box) {
+    this.box = box;
+    this.canvas = document.createElement('canvas');
+    box.appendChild(this.canvas);
+    this.ctx = this.canvas.getContext('2d');
+    this.split = 0.5;
+    this.left = null; this.right = null;
+    this.labels = ['', ''];
+    this.visible = false;
+    var self = this;
+    function setSplit(x) {
+      var r = self.canvas.getBoundingClientRect();
+      self.split = Math.min(1, Math.max(0, (x - r.left) / r.width));
+      self.dirty = true;
     }
-    requestAnimationFrame(draw);
+    box.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.buttons) setSplit(e.clientX); });
+    box.addEventListener('pointerdown', function (e) { setSplit(e.clientX); });
+    window.addEventListener('resize', function () { self.resize(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        self.visible = en[0].isIntersecting;
+        if (self.isVideo) { if (self.visible) self.play(); else self.pause(); }
+      }, { threshold: 0.15 }).observe(box);
+    } else { this.visible = true; }
+    this.resize();
+    requestAnimationFrame(function loop() { self.draw(); requestAnimationFrame(loop); });
   }
-
-  function setSplit(clientX) {
-    var r = canvas.getBoundingClientRect();
-    split = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+  Slider.prototype.resize = function () {
+    var r = this.box.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    this.canvas.width = Math.max(1, Math.round(r.width * d));
+    this.canvas.height = Math.max(1, Math.round(r.height * d));
+    this.dirty = true;
+  };
+  Slider.prototype.clear = function () {
+    [this.left, this.right].forEach(function (el) { if (el) { if (el.pause) el.pause(); el.remove(); } });
+  };
+  Slider.prototype.setVideos = function (leftSrc, rightSrc, labels) {
+    var t = (this.isVideo && this.right) ? this.right.currentTime : 0;
+    this.clear();
+    this.isVideo = true;
+    this.labels = labels;
+    var self = this;
+    function mk(src) {
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('playsinline', '');
+      v.src = src;
+      self.box.appendChild(v);
+      return v;
+    }
+    this.left = mk(leftSrc); this.right = mk(rightSrc);
+    var ready = 0;
+    [this.left, this.right].forEach(function (v) {
+      v.addEventListener('loadeddata', function once() {
+        v.removeEventListener('loadeddata', once);
+        if (t > 0 && t < v.duration) v.currentTime = t;
+        if (++ready === 2 && self.visible) self.play();
+      });
+    });
+  };
+  Slider.prototype.setImages = function (leftSrc, rightSrc, labels) {
+    this.clear();
+    this.isVideo = false;
+    this.labels = labels;
+    var self = this;
+    function mk(src) {
+      var im = new Image();
+      im.className = 'src';
+      im.onload = function () {
+        if (im === self.right && im.naturalWidth) self.box.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight;
+        self.resize();
+      };
+      im.src = src;
+      self.box.appendChild(im);
+      return im;
+    }
+    this.left = mk(leftSrc); this.right = mk(rightSrc);
+  };
+  Slider.prototype.play = function () {
+    if (!this.isVideo) return;
+    var l = this.left, r = this.right;
+    l.currentTime = r.currentTime;
+    l.play().catch(function () {}); r.play().catch(function () {});
+  };
+  Slider.prototype.pause = function () {
+    if (this.left && this.left.pause) { this.left.pause(); this.right.pause(); }
+  };
+  function ready(el) {
+    return el && (el.tagName === 'VIDEO' ? el.readyState >= 2 : (el.complete && el.naturalWidth));
   }
-  box.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.buttons) setSplit(e.clientX); });
-  box.addEventListener('pointerdown', function (e) { setSplit(e.clientX); });
+  Slider.prototype.label = function (text, x, align) {
+    var c = this.ctx, fs = Math.max(12, Math.round(this.canvas.width * 0.03));
+    c.font = '600 ' + fs + 'px -apple-system, Segoe UI, Roboto, sans-serif';
+    var pad = fs * 0.45, w = c.measureText(text).width + pad * 2;
+    var bx = align === 'left' ? x : x - w, by = this.canvas.height - fs - pad * 3;
+    c.fillStyle = 'rgba(0,0,0,0.6)';
+    c.fillRect(bx, by, w, fs + pad * 2);
+    c.fillStyle = '#fff';
+    c.textBaseline = 'top';
+    c.fillText(text, bx + pad, by + pad);
+  };
+  Slider.prototype.draw = function () {
+    var L = this.left, R = this.right;
+    if (!ready(L) || !ready(R)) return;
+    if (!this.isVideo && !this.dirty) return;
+    if (this.isVideo && !this.visible) return;
+    this.dirty = false;
+    if (this.isVideo && Math.abs(L.currentTime - R.currentTime) > 0.1) L.currentTime = R.currentTime;
+    var c = this.ctx, W = this.canvas.width, H = this.canvas.height;
+    var rw = R.videoWidth || R.naturalWidth, rh = R.videoHeight || R.naturalHeight;
+    var lw = L.videoWidth || L.naturalWidth, lh = L.videoHeight || L.naturalHeight;
+    c.drawImage(R, 0, 0, rw, rh, 0, 0, W, H);
+    var sx = Math.round(W * this.split);
+    if (sx > 0) c.drawImage(L, 0, 0, lw * this.split, lh, 0, 0, sx, H);
+    c.fillStyle = '#fff';
+    c.fillRect(sx - 1, 0, 2, H);
+    var rad = Math.max(10, W * 0.025);
+    c.beginPath(); c.arc(sx, H / 2, rad, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#222';
+    var a = rad * 0.4;
+    c.beginPath(); c.moveTo(sx - a * 0.3, H / 2 - a); c.lineTo(sx - a * 1.5, H / 2); c.lineTo(sx - a * 0.3, H / 2 + a); c.fill();
+    c.beginPath(); c.moveTo(sx + a * 0.3, H / 2 - a); c.lineTo(sx + a * 1.5, H / 2); c.lineTo(sx + a * 0.3, H / 2 + a); c.fill();
+    var m = Math.round(W * 0.02);
+    this.label(this.labels[0], m, 'left');
+    this.label(this.labels[1], W - m, 'right');
+  };
 
-  function load(keepTime) {
-    var t = keepTime ? (video.currentTime || 0) : 0;
-    video.src = 'static/videos/compare/' + state.scene + '_' + state.method + '_ours.mp4';
-    video.addEventListener('loadedmetadata', function once() {
-      video.removeEventListener('loadedmetadata', once);
-      if (t > 0 && t < video.duration) video.currentTime = t;
-      video.play().catch(function () {});
+  // ---------- tab groups ----------
+  function bindTabs(section, state, onChange) {
+    section.querySelectorAll('.tabs[data-key]').forEach(function (g) {
+      var key = g.dataset.key;
+      g.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          g.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+          if (state[key] !== b.dataset.val) { state[key] = b.dataset.val; onChange(); }
+        });
+      });
     });
   }
+  function pressed(section, key) {
+    var b = section.querySelector('.tabs[data-key="' + key + '"] button[aria-pressed="true"]');
+    return b ? b.dataset.val : null;
+  }
 
-  document.querySelectorAll('#scene-tabs button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var key = b.dataset.scene ? 'scene' : 'method';
-      document.querySelectorAll('#scene-tabs button[data-' + key + ']').forEach(function (o) {
-        o.setAttribute('aria-selected', o === b ? 'true' : 'false');
+  var V = 'static/videos/slider/';
+  var NAMES = { refdgs: 'Ref-DGS', mgsr: 'MGSR', materialrefgs: 'MaterialRefGS', refgaussian: 'Ref-Gaussian', '3dgsdr': '3DGS-DR' };
+
+  // Novel view synthesis
+  (function () {
+    var sec = document.getElementById('nvs'), s = new Slider(document.getElementById('cmp-nvs'));
+    var st = { scene: pressed(sec, 'scene'), method: pressed(sec, 'method') };
+    function upd() { s.setVideos(V + 'nvs/' + st.scene + '_' + st.method + '.mp4', V + 'nvs/' + st.scene + '_ours.mp4', [NAMES[st.method], 'Ours']); }
+    bindTabs(sec, st, upd); upd();
+  })();
+
+  // Material decomposition
+  (function () {
+    var sec = document.getElementById('decomp'), s = new Slider(document.getElementById('cmp-decomp'));
+    var st = { channel: pressed(sec, 'channel'), method: pressed(sec, 'method') };
+    function upd() { s.setVideos(V + 'decomp/' + st.channel + '_' + st.method + '.mp4', V + 'decomp/' + st.channel + '_ours.mp4', [NAMES[st.method], 'Ours']); }
+    bindTabs(sec, st, upd); upd();
+  })();
+
+  // Material editing
+  (function () {
+    var sec = document.getElementById('editing'), s = new Slider(document.getElementById('cmp-edit'));
+    var st = { scene: pressed(sec, 'scene'), edit: pressed(sec, 'edit') };
+    function upd() {
+      var b = sec.querySelector('.tabs[data-key="edit"] button[data-val="' + st.edit + '"]');
+      s.setVideos(V + 'edit/' + st.scene + '_original.mp4', V + 'edit/' + st.scene + '_' + st.edit + '.mp4', ['Original', b.textContent]);
+    }
+    bindTabs(sec, st, upd); upd();
+  })();
+
+  // Paper figures (image sliders)
+  (function () {
+    var s = new Slider(document.getElementById('cmp-paper'));
+    var gBox = document.getElementById('paper-group'), cBox = document.getElementById('paper-case'), oBox = document.getElementById('paper-other');
+    var srcNote = document.getElementById('paper-source');
+    var cases = [], group = 'nvs', cur = null, other = null;
+    function buttons(box, list, active, fn) {
+      box.querySelectorAll('button').forEach(function (b) { b.remove(); });
+      list.forEach(function (it) {
+        var b = document.createElement('button');
+        b.textContent = it.text; b.dataset.val = it.val;
+        b.setAttribute('aria-pressed', it.val === active ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          box.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+          fn(it.val);
+        });
+        box.appendChild(b);
       });
-      var val = b.dataset.scene || b.dataset.method;
-      if (state[key] !== val) {
-        state[key] = val;
-        load(key === 'method');   // keep the time when only the baseline changes
+    }
+    function show() {
+      var ref = cur.items.filter(function (i) { return i.label === cur.ref; })[0];
+      var o = cur.items.filter(function (i) { return i.label === other; })[0];
+      s.setImages(o.src, ref.src, [o.label, ref.label]);
+      srcNote.textContent = 'From ' + cur.source + ' of the paper.';
+    }
+    function pickCase(id) {
+      cur = cases.filter(function (c) { return c.id === id; })[0];
+      var others = cur.items.filter(function (i) { return i.label !== cur.ref; });
+      if (!others.some(function (i) { return i.label === other; })) {
+        var nonGT = others.filter(function (i) { return i.label !== 'Ground truth'; });
+        other = (nonGT[0] || others[0]).label;
       }
-    });
-  });
-
-  // Play only while the slider is on screen.
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (en.isIntersecting) video.play().catch(function () {}); else video.pause();
+      buttons(oBox, others.map(function (i) { return { text: i.label, val: i.label }; }), other, function (v) { other = v; show(); });
+      show();
+    }
+    function pickGroup(g) {
+      group = g;
+      var list = cases.filter(function (c) { return c.group === g; });
+      buttons(cBox, list.map(function (c) { return { text: c.title, val: c.id }; }), list[0].id, pickCase);
+      pickCase(list[0].id);
+    }
+    gBox.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        gBox.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        pickGroup(b.dataset.val);
       });
-    }, { threshold: 0.2 }).observe(box);
-  } else {
-    video.play().catch(function () {});
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  requestAnimationFrame(draw);
+    });
+    fetch('static/paper_cases.json').then(function (r) { return r.json(); }).then(function (data) {
+      cases = data; pickGroup(group);
+    }).catch(function () { srcNote.textContent = 'Could not load the figure data.'; });
+  })();
 
   // Copy BibTeX
   var btn = document.getElementById('copy-bib');
