@@ -136,6 +136,9 @@
   .compare video, .compare img.src { display: none; }
   .compare canvas { display: block; width: 100%; height: 100%; }
   .hint { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  .ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+  .ds-grid .compare { aspect-ratio: 1 / 1; }
+  .ds-grid .cap { font-size: 0.88rem; text-align: center; margin-top: 4px; }
 
   /* method */
   .modules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 22px; }
@@ -244,16 +247,8 @@
 </section>
 
 <section id="decomp">
-  <h2>Material Decomposition</h2>
-  <p class="lead">Per-component renderings on the Chick scene. Baked-in reflections show up as specular detail leaking into the diffuse and albedo maps.</p>
-  <div class="tabs" data-key="channel"><span class="name">Component</span>
-    <button data-val="rgb" aria-pressed="true">Rendered</button>
-    <button data-val="diffuse">Diffuse</button>
-    <button data-val="albedo">Albedo</button>
-    <button data-val="metallic">Metallic</button>
-    <button data-val="roughness">Roughness</button>
-    <button data-val="normal">Normal</button>
-  </div>
+  <h2>Normal Estimation</h2>
+  <p class="lead">Rendered normal maps on the Chick scene, compared with MaterialRefGS and Ref-Gaussian.</p>
   <div class="tabs" data-key="method"><span class="name">Baseline</span>
     <button data-val="materialrefgs" aria-pressed="true">MaterialRefGS</button>
     <button data-val="refgaussian">Ref-Gaussian</button>
@@ -313,6 +308,10 @@
   <h2>IndoorRef12 Benchmark</h2>
   <div class="narrow">
     <p>Twelve closed indoor rooms (living rooms, kitchens, laundry rooms, …) rendered in Blender. Each scene places gold, silver, or copper reflective objects inside a full room, so finite-distance walls and furniture create visible reflection parallax; two scenes contain multiple reflective objects. Every scene has 200 views at 1024 × 1024 on a dome-like trajectory, with aligned RGB, world-space normals, and reflective-object masks for evaluating geometry and segmentation.</p>
+  </div>
+  <p class="lead" style="margin:18px auto 0">One view from each room. Drag to reveal the ground-truth normal map.</p>
+  <div class="ds-grid" id="ds-grid"></div>
+  <div class="narrow">
     <div class="links dl">
       <a href="https://drive.google.com/drive/folders/17xEDPMzppz3oWDSvPUGPph2UnsCsJIZu?usp=sharing"><svg viewBox="0 0 24 24"><path d="M12 3v11l4-4 1.4 1.4L12 17.8l-5.4-6.4L8 10l4 4V3zM4 19h16v2H4z"/></svg>Download IndoorRef12 (Google Drive)</a>
     </div>
@@ -343,7 +342,7 @@
   <p class="note">Averages over scenes of the per-scene results in Tables 1 and 2 of the paper.</p>
 
   <h3>Qualitative comparisons from the paper</h3>
-  <p class="lead" style="margin-top:0">Close-ups from the figures of the main paper and the supplementary material. Drag to compare.</p>
+  <p class="lead" style="margin-top:0">Comparisons from the main paper and the supplementary material, including full-resolution renders. Drag to compare.</p>
   <div class="tabs" id="paper-group"><span class="name">Type</span>
     <button data-val="nvs" aria-pressed="true">Novel view</button>
     <button data-val="normal">Normal</button>
@@ -487,6 +486,7 @@
     return el && (el.tagName === 'VIDEO' ? el.readyState >= 2 : (el.complete && el.naturalWidth));
   }
   Slider.prototype.label = function (text, x, align) {
+    if (!text) return;
     var c = this.ctx, fs = Math.max(12, Math.round(this.canvas.width * 0.03));
     c.font = '600 ' + fs + 'px -apple-system, Segoe UI, Roboto, sans-serif';
     var pad = fs * 0.45, w = c.measureText(text).width + pad * 2;
@@ -554,8 +554,8 @@
   // Material decomposition
   (function () {
     var sec = document.getElementById('decomp'), s = new Slider(document.getElementById('cmp-decomp'));
-    var st = { channel: pressed(sec, 'channel'), method: pressed(sec, 'method') };
-    function upd() { s.setVideos(V + 'decomp/' + st.channel + '_' + st.method + '.mp4', V + 'decomp/' + st.channel + '_ours.mp4', [NAMES[st.method], 'Ours']); }
+    var st = { method: pressed(sec, 'method') };
+    function upd() { s.setVideos(V + 'decomp/normal_' + st.method + '.mp4', V + 'decomp/normal_ours.mp4', [NAMES[st.method], 'Ours']); }
     bindTabs(sec, st, upd); upd();
   })();
 
@@ -593,7 +593,7 @@
       var ref = cur.items.filter(function (i) { return i.label === cur.ref; })[0];
       var o = cur.items.filter(function (i) { return i.label === other; })[0];
       s.setImages(o.src, ref.src, [o.label, ref.label]);
-      srcNote.textContent = 'From ' + cur.source + ' of the paper.';
+      srcNote.textContent = cur.source;
     }
     function pickCase(id) {
       cur = cases.filter(function (c) { return c.id === id; })[0];
@@ -621,6 +621,22 @@
       cases = data; pickGroup(group);
     }).catch(function () { srcNote.textContent = 'Could not load the figure data.'; });
   })();
+
+  // IndoorRef12 examples: RGB | ground-truth normal
+  fetch('static/dataset_examples.json').then(function (r) { return r.json(); }).then(function (rooms) {
+    var grid = document.getElementById('ds-grid');
+    rooms.forEach(function (d) {
+      var cell = document.createElement('div');
+      var box = document.createElement('div');
+      box.className = 'compare';
+      var cap = document.createElement('div');
+      cap.className = 'cap';
+      cap.textContent = d.name;
+      cell.appendChild(box); cell.appendChild(cap); grid.appendChild(cell);
+      var s = new Slider(box);
+      s.setImages(d.normal, d.rgb, ['', '']);
+    });
+  }).catch(function () {});
 
   // Copy BibTeX
   var btn = document.getElementById('copy-bib');
